@@ -38,7 +38,7 @@ jobs:
           # while the image itself had already pushed. The runner's local
           # docker layer cache covers rebuilds; amb-relay builds the same
           # way. See gitworkshop issue 6d4f17e7.
-          docker buildx build \
+          docker buildx build --pull \
             --push \
             ${TAGS} \
             .
