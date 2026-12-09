@@ -6,6 +6,28 @@ All notable changes to nope-mcp (formerly amb-mcp) are documented here. The form
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
+### Added
+
+- Full-text grants: `FULLTEXT_GRANTS` lists publishers who granted edufeed
+  the right to index, show and quote their learning resources although the
+  license is not open — `npub1…` for one publisher, or the `naddr` of a
+  NIP-51 follow set (kind 30000) for everyone in it. Their kind-30142
+  resources get `accessLevel: "full"` and their passages are released under
+  `licenseFilter: "any"`. They keep their license and label and never match
+  `open` or `cc-any`. Resolved once at startup; a malformed entry aborts
+  startup, a list that cannot be loaded grants nothing. amb-indexer reads
+  the same setting and both must agree.
+- The description of full access in the server instructions and tool
+  descriptions names the grant case.
+
+### Changed
+
+- A passage hit the indexer marks `access_basis: "grant"` is released only
+  when this server holds the publisher's grant too; otherwise it is listed
+  as a metadata-only match.
+
 ## [0.8.0] - 2026-11-13
 
 ### Added
