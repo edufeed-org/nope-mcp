@@ -16,6 +16,8 @@ export interface PassageHit {
   score: number;
   /** Indexer tier for 30142 hits; `metadata-only` hits carry no text, snippet, heading, section_path or page. */
   access_level?: 'full' | 'metadata-only';
+  /** "grant": full only by the publisher's full-text grant (indexer FULLTEXT_GRANTS), not by an open licence. */
+  access_basis?: 'grant';
   amb?: Record<string, unknown>;
   /** Relay whose indexer answered (set by search_passages' fan-out, not by the indexer). */
   relay?: string;

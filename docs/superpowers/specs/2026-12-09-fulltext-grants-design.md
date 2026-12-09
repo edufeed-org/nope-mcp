@@ -73,6 +73,18 @@ Failure rule: a list that cannot be loaded at startup contributes nothing and th
 - `partitionPassageHits` (`src/tools/passageSelection.ts`): the pubkey is the middle part of `event_coord` (`30142:<pubkey>:<d>`). A hit is released when the indexer did not mark it metadata-only, it has text, and its licence gives full access or its pubkey is granted. The grant is checked before the existing exception for hits without `amb` enrichment: that exception releases a hit under `cc-any` as "CC of unknown licence", which a granted copyright record must never be. A granted hit is released under `any` only.
 - Wording (`LICENSE_TEXT.full`, server instructions, tool descriptions): full access also applies "where the publisher has granted edufeed usage rights; such resources keep their copyright licence and are not open for reuse". The instruction to always name licence and creator stays.
 
+### Added after the branch review (2026-12-09)
+
+The two services' granted sets can differ for a while (a failed list load, restart order, a removal before the re-walk). To keep that from widening access:
+
+- The indexer marks chunks and search hits that are full only by grant with `access_basis: "grant"`. This is a signal between the services, not the result field `accessBasis` that was cut.
+- nope-mcp releases a hit so marked only when its own set holds the publisher too; otherwise the hit is metadata-only under `any` and absent under `open` and `cc-any`. Without this, such a hit without metadata enrichment passed as "CC of unknown licence".
+- Both services take the newest version of a list and require their own relay to answer when lists are loaded; nope-mcp fetches the lists itself instead of going through the author-set loader (which also fetched profiles and could drop loaded lists on a profile timeout).
+- A learning resource that is no longer restricted drops its leftover "robots unavailable" row in the indexer, so the recheck poller stops re-enqueueing it.
+- A rejected entry is reported by position and first five characters, never in full.
+
+Known and left: a granted hit without enrichment is released under `any` with `license: null`; the Go and TypeScript decoders differ on deliberately malformed bech32 entries.
+
 ### Deployment
 
 - Homelab: one variable (list of entries) rendered into `FULLTEXT_GRANTS` in `roles/amb-relay/templates/env.indexer.j2` and in the nope-mcp env template.

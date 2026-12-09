@@ -63,6 +63,18 @@ describe('full-text grant', () => {
     expect(partitionPassageHits([noText], 'any')).toEqual({ released: [], metadataOnly: [noText] });
   });
 
+  it('never releases a hit the indexer marked as full by grant unless this server holds the grant too', () => {
+    // The two services' lists can differ (failed load, restart order, a
+    // removal before the re-walk). Without enrichment such a hit used to pass
+    // as "CC of unknown licence".
+    for (const extra of [{}, { amb: { license: COPYRIGHT } }]) {
+      const h = hit(OTHER, { text: 't', access_level: 'full', access_basis: 'grant', ...extra });
+      expect(partitionPassageHits([h], 'any')).toEqual({ released: [], metadataOnly: [h] });
+      expect(partitionPassageHits([h], 'cc-any')).toEqual({ released: [], metadataOnly: [] });
+      expect(partitionPassageHits([h], 'open')).toEqual({ released: [], metadataOnly: [] });
+    }
+  });
+
   it('is explained wherever full access is described', () => {
     expect(LICENSE_TEXT.full).toMatch(/granted edufeed usage rights/);
     expect(LICENSE_TEXT.full).toMatch(/not open for reuse/);

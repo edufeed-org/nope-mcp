@@ -79,9 +79,13 @@ export function partitionPassageHits(
     // Full-text grant (license/grants.ts): released under `any` only, and
     // checked before the amb-less exception below, which would pass the hit
     // off as CC under `cc-any`.
-    if (isGranted(hit.event_coord.split(':')[1])) {
+    // The indexer marks such hits (`access_basis`); this server must hold
+    // the grant too, or the hit stays metadata-only — the two lists can
+    // differ (failed load, restart order, a removal before the re-walk).
+    const granted = isGranted(hit.event_coord.split(':')[1]);
+    if (granted || hit.access_basis === 'grant') {
       if (filter !== 'any') continue;
-      (hit.access_level !== 'metadata-only' && hasText ? released : metadataOnly).push(hit);
+      (granted && hit.access_level !== 'metadata-only' && hasText ? released : metadataOnly).push(hit);
       continue;
     }
     if (hit.amb === undefined && hit.access_level === 'full' && hasText) {
