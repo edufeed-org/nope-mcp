@@ -14,6 +14,7 @@ import { startRulesRefresh } from './search/rulesStore.js';
 import { registerTools } from './tools/index.js';
 import { registerResources } from './resources/index.js';
 import { loadAuthorSets, setAuthorDirectory, setCalendarAuthorDirectory } from './authors.js';
+import { initGrants } from './license/grants.js';
 import { loadHiddenCalendarSources, setHiddenCalendarSources } from './calendar/hiddenSources.js';
 import { SERVER_NAME, SERVER_VERSION, buildServerInstructions } from './server-info.js';
 import { IndexerClient } from './indexer/client.js';
@@ -73,6 +74,9 @@ async function main() {
   startRulesRefresh(process.env.SEARCH_RULES, AMB_RELAYS);
 
   // Load known authors from follow sets if configured
+  // Publishers with a full-text grant; a malformed entry aborts startup.
+  await initGrants(process.env.FULLTEXT_GRANTS, AMB_RELAYS);
+
   if (AMB_AUTHOR_SETS.length > 0) {
     console.error(`Loading author sets from ${AMB_AUTHOR_SETS.length} naddr(s)...`);
     try {

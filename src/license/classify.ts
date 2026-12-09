@@ -1,5 +1,6 @@
 import type { NostrEvent } from 'nostr-tools';
 import { licenseTagValues } from './tag.js';
+import { isGranted } from './grants.js';
 
 /**
  * License-tier classification for kind-30142 learning resources (laoc,
@@ -37,7 +38,9 @@ export const LICENSE_TEXT = {
   ccAny: 'all of "open" plus every other Creative Commons license, incl. KIM non-commercial/no-derivatives',
   full:
     'Creative Commons, Public Domain and free software/documentation licenses, and ' +
-    'DINI-AG-KIM license types that resolve to one of these',
+    'DINI-AG-KIM license types that resolve to one of these, and for resources whose ' +
+    'publisher granted edufeed usage rights (these keep their copyright license and are ' +
+    'not open for reuse)',
 } as const;
 export type AccessLevel = 'full' | 'metadata-only';
 export type LicenseFilter = 'open' | 'cc-any' | 'any';
@@ -314,7 +317,9 @@ export function eventLicense(
   event: NostrEvent
 ): { group: LicenseGroup; license: LicenseInfo | null; accessLevel: AccessLevel } {
   const { group, license } = classifyLicenses(licenseTagValues(event));
-  return { group, license, accessLevel: accessLevelFor(group) };
+  // A full-text grant raises the access level only; group and license stay,
+  // so the license filters keep treating the resource as not open.
+  return { group, license, accessLevel: isGranted(event.pubkey) ? 'full' : accessLevelFor(group) };
 }
 
 /**

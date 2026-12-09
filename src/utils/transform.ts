@@ -2,6 +2,7 @@ import { nip19, type NostrEvent } from 'nostr-tools';
 import type { AmbLearningResourceBase, LocalizedString } from 'amb-nostr-converter';
 import type { AMBResourceWithMetadata } from '../types/amb.js';
 import { getLabel } from '../skos/parser.js';
+import { isGranted } from '../license/grants.js';
 import { classifyLicenses, accessLevelFor, type AccessLevel, type LicenseInfo } from '../license/classify.js';
 import { licenseTagValue, licenseTagValues } from '../license/tag.js';
 import { getEventRelay } from '../relay/provenance.js';
@@ -258,7 +259,7 @@ export function toSimplifiedResource(ambResource: AMBResourceWithMetadata, langu
 
     // Access — license tier from the event's license:id tags (see license/classify.ts)
     license,
-    accessLevel: accessLevelFor(licenseGroup),
+    accessLevel: isGranted(nostr.pubkey) ? 'full' : accessLevelFor(licenseGroup),
     isAccessibleForFree: resource.isAccessibleForFree,
 
     // Language

@@ -1,4 +1,5 @@
 import type { PassageHit } from '../indexer/client.js';
+import { isGranted } from '../license/grants.js';
 import {
   accessLevelFor, classifyLicenses, licenseValuesOf, matchesLicenseFilter, type LicenseFilter,
 } from '../license/classify.js';
@@ -75,6 +76,14 @@ export function partitionPassageHits(
       continue;
     }
     const hasText = typeof hit.text === 'string' && hit.text.length > 0;
+    // Full-text grant (license/grants.ts): released under `any` only, and
+    // checked before the amb-less exception below, which would pass the hit
+    // off as CC under `cc-any`.
+    if (isGranted(hit.event_coord.split(':')[1])) {
+      if (filter !== 'any') continue;
+      (hit.access_level !== 'metadata-only' && hasText ? released : metadataOnly).push(hit);
+      continue;
+    }
     if (hit.amb === undefined && hit.access_level === 'full' && hasText) {
       // Enrichment cache miss on a hit the indexer released: CC/PD, but which
       // one is unknowable, so it cannot satisfy `open` (BY vs NC/ND).
